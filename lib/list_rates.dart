@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'api_service.dart';
 
 class ListRates extends StatefulWidget {
@@ -10,7 +9,6 @@ class ListRates extends StatefulWidget {
 }
 
 class _ListRatesState extends State<ListRates> {
-
   String fromCurrency = 'USD';
   List<String> currencies = [];
   Map<String, double> rates = {};
@@ -24,17 +22,18 @@ class _ListRatesState extends State<ListRates> {
 
   Future<void> _loadCurrencies() async {
     try {
-      List<String> fetchedCurrencies = await apiService.fetchAvailableCurrencies();
+      List<String> fetchedCurrencies =
+      await apiService.fetchAvailableCurrencies();
       setState(() {
         currencies = fetchedCurrencies;
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Error loading currencies: $e"),
-            duration: Duration(seconds: 3),
-            backgroundColor: Colors.red,
-          )
+        SnackBar(
+          content: Text("Error loading currencies: $e"),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -50,125 +49,122 @@ class _ListRatesState extends State<ListRates> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-          leading: IconButton(
-              onPressed: (){
-                Navigator.pop(context);
-              },
-              icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white,)
-          ),
-          centerTitle: true,
-          backgroundColor: Colors.black,
-          title: Text('ALL RATES', style: TextStyle(color: Colors.white),)
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: theme.iconTheme.color),
+        ),
+        centerTitle: true,
+        title: Text(
+          'ALL RATES',
+          style: theme.textTheme.titleLarge,
+        ),
       ),
-      backgroundColor: Colors.black,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: Padding(
-          padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(12),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Text(
                   'FROM: ',
-                  style: TextStyle(
-                    color: Colors.white,
+                  style: theme.textTheme.bodyLarge?.copyWith(
                     letterSpacing: 1.5,
-                    fontSize: 20
+                    fontSize: 20,
                   ),
                 ),
                 Container(
                   width: 100,
                   height: 40,
                   decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      border: Border.all(
-                          color: Colors.white,
-                          width: 2
-                      ),
-                      borderRadius: BorderRadius.circular(10)
+                    color: Colors.transparent,
+                    border: Border.all(
+                      color: theme.colorScheme.onSurface,
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Center(
                     child: DropdownButton<String>(
-                      dropdownColor: Colors.grey.shade900,
+                      dropdownColor: theme.dialogBackgroundColor,
                       value: fromCurrency,
                       onChanged: (newCurrency) {
                         if (newCurrency != null) {
                           setState(() {
                             fromCurrency = newCurrency;
-                            rates = {}; // Clear rates while fetching new data
+                            rates = {};
                           });
-                          fetchRates(newCurrency); // Fetch new rates based on the selected currency
+                          fetchRates(newCurrency);
                         }
                       },
                       items: currencies
-                          .map((currency) => DropdownMenuItem<String>(
-                        value: currency,
-                        child: Text(currency, style: TextStyle(color: Colors.white),),
-                      )).toList(),
+                          .map(
+                            (currency) => DropdownMenuItem<String>(
+                          value: currency,
+                          child: Text(
+                            currency,
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      )
+                          .toList(),
                     ),
                   ),
                 ),
               ],
             ),
-            SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Text(
-                'RATE TO: ',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-              ),
+              'RATE TO: ',
+              style: theme.textTheme.bodyLarge?.copyWith(fontSize: 20),
             ),
-            SizedBox(
-              height: 10,
-            ),
+            const SizedBox(height: 10),
             Expanded(
-                child: rates.isEmpty
-                    ?Center(child: CircularProgressIndicator(),)
-                    : ListView.builder(
-                    itemCount: rates.length,
-                  itemBuilder: (context,index){
-                    final currency = rates.keys.elementAt(index);
-                    final rate = rates[currency]!;
-                    return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        height: 70,
-                        decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: Colors.white,
-                            width: 2
-                          )
+              child: rates.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView.builder(
+                itemCount: rates.length,
+                itemBuilder: (context, index) {
+                  final currency = rates.keys.elementAt(index);
+                  final rate = rates[currency]!;
+                  return Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Container(
+                      height: 70,
+                      decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: theme.colorScheme.onSurface,
+                          width: 2,
                         ),
-                        child: Center(
-                          child: ListTile(
-                            title: Text(
-                              currency,
-                              style: TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                            subtitle: Text(
-                                rate.toStringAsFixed(3),
-                              style: TextStyle(
-                                color: Colors.white
-                              ),
-                            ),
+                      ),
+                      child: Center(
+                        child: ListTile(
+                          title: Text(
+                            currency,
+                            style: theme.textTheme.bodyLarge,
+                          ),
+                          subtitle: Text(
+                            rate.toStringAsFixed(3),
+                            style: theme.textTheme.bodyMedium,
                           ),
                         ),
                       ),
-                    );
-                  },
-                )
+                    ),
+                  );
+                },
+              ),
             )
           ],
         ),

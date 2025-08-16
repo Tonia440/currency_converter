@@ -23,7 +23,6 @@ class _ConverterPageState extends State<ConverterPage> {
     _loadCurrencies();
   }
 
-  // Load available currencies when the page loads
   Future<void> _loadCurrencies() async {
     try {
       List<String> fetchedCurrencies = await apiService.fetchAvailableCurrencies();
@@ -32,16 +31,15 @@ class _ConverterPageState extends State<ConverterPage> {
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Error loading currencies: $e"),
-            duration: Duration(seconds: 3),
-            backgroundColor: Colors.red,
-          )
+        SnackBar(
+          content: Text("Error loading currencies: $e"),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
       );
     }
   }
 
-  // Get the exchange rate between the selected currencies
   Future<void> _getRate() async {
     try {
       double fetchedRate = await apiService.getRate(fromCurrency, toCurrency);
@@ -51,14 +49,14 @@ class _ConverterPageState extends State<ConverterPage> {
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text("Error getting rate: $e"),
-            duration: Duration(seconds: 3),
-            backgroundColor: Colors.red),
+          content: Text("Error getting rate: $e"),
+          duration: const Duration(seconds: 3),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
       );
     }
   }
 
-  // Convert the entered amount using the exchange rate
   void _convert() {
     if (amountController.text.isNotEmpty) {
       double amount = double.parse(amountController.text);
@@ -70,18 +68,24 @@ class _ConverterPageState extends State<ConverterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         leading: IconButton(
-            onPressed: (){
-              Navigator.pop(context);
-            }, 
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white,)
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: theme.iconTheme.color),
         ),
-          centerTitle: true,
-          backgroundColor: Colors.black,
-          title: Text('CURRENCY CONVERTER', style: TextStyle(color: Colors.white),)
+        centerTitle: true,
+        backgroundColor: theme.appBarTheme.backgroundColor ?? theme.scaffoldBackgroundColor,
+        title: Text(
+          'CURRENCY CONVERTER',
+          style: theme.appBarTheme.titleTextStyle ??
+              TextStyle(color: theme.colorScheme.onSurface),
+        ),
       ),
       body: Center(
         child: Padding(
@@ -93,58 +97,57 @@ class _ConverterPageState extends State<ConverterPage> {
                 padding: const EdgeInsets.all(10.0),
                 child: Icon(
                   Icons.currency_exchange,
-                  color: Colors.white,
+                  color: theme.iconTheme.color,
                   size: 120,
                 ),
               ),
-              SizedBox(height: 30,),
+              const SizedBox(height: 30),
               Padding(
                 padding: const EdgeInsets.all(10.0),
                 child: Row(
                   children: [
                     Expanded(
                       child: TextFormField(
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(color: theme.colorScheme.onSurface),
                         controller: amountController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 2),
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: Colors.white, width: 3),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            labelText: 'Amount',
-                            labelStyle: TextStyle(
-                                color: Colors.white
-                            )
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: theme.colorScheme.onSurface, width: 2),
+                            borderRadius: BorderRadius.circular(10.0),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: theme.colorScheme.onSurface, width: 3),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          labelText: 'Amount',
+                          labelStyle: TextStyle(color: theme.colorScheme.onSurface),
                         ),
                       ),
                     ),
-                    SizedBox(
-                      width: 10,
-                    ),
+                    const SizedBox(width: 10),
                     Container(
                       width: 100,
                       height: 49,
                       decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          border: Border.all(
-                              color: Colors.white,
-                              width: 2
-                          ),
-                          borderRadius: BorderRadius.circular(10)
+                        color: Colors.transparent,
+                        border: Border.all(
+                            color: theme.colorScheme.onSurface, width: 2),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Center(
                         child: DropdownButton<String>(
-                          dropdownColor: Colors.grey.shade900,
+                          dropdownColor: theme.dialogBackgroundColor,
                           value: fromCurrency,
                           items: currencies.map((currency) {
                             return DropdownMenuItem<String>(
                               value: currency,
-                              child: Text(currency, style: TextStyle(color: Colors.white),),
+                              child: Text(
+                                currency,
+                                style: TextStyle(color: theme.colorScheme.onSurface),
+                              ),
                             );
                           }).toList(),
                           onChanged: (value) {
@@ -167,43 +170,45 @@ class _ConverterPageState extends State<ConverterPage> {
                       child: Container(
                         height: 49,
                         decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2,
-                            )
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: theme.colorScheme.onSurface,
+                            width: 2,
+                          ),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.only(top: 10, left: 10),
-                          child: Text(total.toStringAsFixed(3),
+                          child: Text(
+                            total.toStringAsFixed(3),
                             style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 17
+                              color: theme.colorScheme.onSurface,
+                              fontSize: 17,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    SizedBox(width: 10,),
+                    const SizedBox(width: 10),
                     Container(
                       width: 100,
                       height: 49,
                       decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          border: Border.all(
-                              color: Colors.white,
-                              width: 2
-                          ),
-                          borderRadius: BorderRadius.circular(10)
+                        color: Colors.transparent,
+                        border: Border.all(
+                            color: theme.colorScheme.onSurface, width: 2),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Center(
                         child: DropdownButton<String>(
-                          dropdownColor: Colors.grey.shade900,
+                          dropdownColor: theme.dialogBackgroundColor,
                           value: toCurrency,
                           items: currencies.map((currency) {
                             return DropdownMenuItem<String>(
                               value: currency,
-                              child: Text(currency, style: TextStyle(color: Colors.white),),
+                              child: Text(
+                                currency,
+                                style: TextStyle(color: theme.colorScheme.onSurface),
+                              ),
                             );
                           }).toList(),
                           onChanged: (value) {
@@ -218,38 +223,36 @@ class _ConverterPageState extends State<ConverterPage> {
                   ],
                 ),
               ),
-              SizedBox(
-                height: 10,
-              ),
+              const SizedBox(height: 10),
               Text(
                 'Rate: $rate',
                 style: TextStyle(
-                    color: Colors.white,
-                    letterSpacing: 1.4
+                  color: theme.colorScheme.onSurface,
+                  letterSpacing: 1.4,
                 ),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
               InkWell(
                 onTap: _convert,
                 child: Container(
                   height: 50,
                   width: 170,
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(
-                          color: Colors.grey,
-                          width: 2
-                      ),
-                      borderRadius: BorderRadius.circular(10)
+                    color: theme.colorScheme.primary,
+                    border: Border.all(
+                      color: theme.dividerColor,
+                      width: 2,
+                    ),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Center(
                     child: Text(
                       'CONVERT',
                       style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 17,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w500
+                        color: theme.colorScheme.onPrimary,
+                        fontSize: 17,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
